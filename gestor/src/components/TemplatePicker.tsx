@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 const TEMPLATES: { key: DashboardTemplate; name: string; desc: string }[] = [
   { key: 'default', name: 'Padrão', desc: 'Cartões grandes, fluxo financeiro, composição dos custos e lucro por período.' },
   { key: 'market', name: 'Mercado financeiro', desc: 'Terminal de trading: letreiro de indicadores, velas do lucro acumulado, volume, livro do período e mapa de calor.' },
+  { key: 'gold', name: 'Profissional (dourado)', desc: 'Grafite e dourado: histórico de faturamento, anéis de indicadores, top produtos e países, saldos e meta de faturamento.' },
 ];
 
 export function TemplatePicker({ value, onChange }: { value: DashboardTemplate; onChange: (t: DashboardTemplate) => void }) {
@@ -57,6 +58,34 @@ export function TemplatePicker({ value, onChange }: { value: DashboardTemplate; 
 
 /** Miniatura desenhada (sem imagem): dá a ideia do layout de cada template. */
 function Preview({ kind }: { kind: DashboardTemplate }) {
+  if (kind === 'gold') {
+    const G = '#f5b301';
+    return (
+      <svg className="tpl-preview" viewBox="0 0 200 110" aria-hidden="true">
+        <rect width="200" height="110" fill="#0e0e0e" />
+        <path d="M8 44 C20 44 22 36 28 44 S40 44 48 44 S56 12 62 12 S70 44 80 44 L140 44" fill="none" stroke={G} strokeWidth="1.6" />
+        <path d="M8 44 C20 44 22 36 28 44 S40 44 48 44 S56 12 62 12 S70 44 80 44 L140 44 L140 48 L8 48 Z" fill={G} opacity=".18" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <circle key={i} cx={16 + i * 24} cy="62" r="7" fill="none" stroke={G} strokeWidth="2" strokeDasharray={`${12 + i * 4} 44`} transform={`rotate(-90 ${16 + i * 24} 62)`} />
+        ))}
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x="74" y={78 + i * 7} width="8" height="4" rx="1" fill="none" stroke={G} strokeWidth=".6" />
+            <rect x="86" y={79 + i * 7} width={50 - i * 11} height="2" rx="1" fill={G} />
+          </g>
+        ))}
+        <rect x="8" y="78" width="58" height="26" rx="3" fill="#161616" />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x="148" y={6 + i * 19} width="46" height="16" rx="3" fill="#161616" stroke="#262626" strokeWidth=".6" />
+            <rect x="152" y={14 + i * 19} width={i === 0 ? 26 : 20} height="3" rx="1" fill={i === 0 ? G : '#e6e6e6'} />
+          </g>
+        ))}
+        <rect x="148" y="82" width="46" height="22" rx="3" fill="#161616" stroke="#262626" strokeWidth=".6" />
+        <rect x="152" y="96" width="38" height="3" rx="1.5" fill={G} />
+      </svg>
+    );
+  }
   if (kind === 'market') {
     const candles = [5, -3, 6, 4, -5, 7, 3, -2, 6, 8, -4, 5, 7];
     let level = 0;

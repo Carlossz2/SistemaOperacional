@@ -13,6 +13,7 @@ import { Icon } from '../components/Icon';
 import { RefreshButton } from '../components/RefreshButton';
 import { TemplatePicker } from '../components/TemplatePicker';
 import { MarketDashboard } from '../components/MarketDashboard';
+import { GoldDashboard } from '../components/GoldDashboard';
 
 const RANGES: { key: PresetKey; label: string }[] = [
   { key: '7d', label: '7D' },
@@ -118,7 +119,9 @@ export function Dashboard() {
         </div>
       )}
 
-      {template === 'market' ? (
+      {template === 'gold' ? (
+        <GoldDashboard db={db} f={f} period={period} t={t} cash={cash.value} currency={cur} />
+      ) : template === 'market' ? (
         <MarketDashboard db={db} f={f} period={period} t={t} p={p} cash={cash.value} prevCash={cash.prev} currency={cur} />
       ) : (
         <>
