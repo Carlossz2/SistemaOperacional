@@ -89,7 +89,8 @@ jobs:
         name: Aplicar migrações do banco
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          supabase db push
+          # versões novas da CLI usam o banco local por padrão: --remote aplica no projeto ligado
+          supabase db push --remote
       - if: env.SKIP != '1'
         name: Publicar Edge Functions
         run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
