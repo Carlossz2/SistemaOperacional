@@ -113,9 +113,11 @@ export interface Settings {
   expenseCategoriesVersion?: number;
   /** Visual do Dashboard: padrão ou terminal de mercado financeiro */
   dashboardTemplate?: DashboardTemplate;
+  /** Meta de faturamento (moeda base), usada no template profissional */
+  revenueGoal?: number;
 }
 
-export type DashboardTemplate = 'default' | 'market';
+export type DashboardTemplate = 'default' | 'market' | 'gold';
 
 export interface Database {
   version: 1;

@@ -93,4 +93,5 @@ jobs:
           supabase db push --remote
       - if: env.SKIP != '1'
         name: Publicar Edge Functions
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+        # --yes: a CLI nova pede confirmação e não pode perguntar no CI
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --yes
