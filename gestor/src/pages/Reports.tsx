@@ -30,10 +30,10 @@ const DRE: Line[] = [
 
 export function Reports() {
   const db = useDb();
-  const { period, productId, country } = usePeriod();
+  const { period, productId, country, marketFilter } = usePeriod();
   const [dim, setDim] = useState<Dim>('productId');
   const cur = db.settings.baseCurrency;
-  const base: Filter = { from: period.from, to: period.to, productId: productId || undefined, country: country || undefined };
+  const base: Filter = { from: period.from, to: period.to, productId: productId || undefined, country: country || undefined, markets: marketFilter };
 
   const months = useMemo(() => {
     return monthsBetween(period.from, period.to).map((m) => {

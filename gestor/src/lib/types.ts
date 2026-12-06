@@ -70,6 +70,8 @@ export interface Expense extends MoneyEntry {
   recurrence: Recurrence;
   /** Para recorrentes: último mês (AAAA-MM) em que a despesa ainda é cobrada */
   endMonth?: string;
+  /** Operação da despesa (BR, LATAM, GLOBAL); vazio = geral, ou a do produto atribuído */
+  market?: string;
   /** Situação: ativa (padrão), pausada ou cancelada */
   status?: ExpenseStatus;
   /** Pausada: primeiro mês (AAAA-MM) sem cobrança */

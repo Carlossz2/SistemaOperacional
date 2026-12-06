@@ -7,6 +7,7 @@ import { TrafficPanel, type TrafficFilter } from '../components/TrafficPanel';
 import type { AdSpend, CapitalMove, Database, Expense, ExpenseStatus, Product, Sale } from '../lib/types';
 import { ExpenseStatusCell, ExpenseStatusFilter } from '../components/ExpenseStatus';
 import { chargedIn, EXPENSE_STATUS, statusOf } from '../lib/expenseStatus';
+import { marketOfExpense } from '../lib/markets';
 import { adBase, campaignNames, campaignOf, saleGross, saleNet, toBase } from '../lib/metrics';
 import { money, num, shortDate } from '../lib/format';
 import { today } from '../lib/dates';
@@ -234,9 +235,23 @@ export function ExpensesPage() {
           ],
         },
         { key: 'productId', label: 'Atribuir a um produto (opcional)', type: 'select', options: productOptions },
+        {
+          key: 'market',
+          label: 'Operação',
+          type: 'select',
+          // com produto, a operação é a do produto
+          showIf: (d) => !d.productId,
+          options: () => [
+            { value: '', label: 'Geral (todas as operações)' },
+            { value: 'BR', label: 'BR — Brasil' },
+            { value: 'LATAM', label: 'LATAM — América Latina' },
+            { value: 'GLOBAL', label: 'GLOBAL — outros países' },
+          ],
+        },
         { key: 'notes', label: 'Observações', type: 'textarea', span2: true },
       ]}
       blank={(db) => ({
+        market: '',
         date: today(),
         category: db.settings.expenseCategories[0],
         description: '',
@@ -256,6 +271,14 @@ export function ExpensesPage() {
         },
         { label: 'Status', render: (e) => <ExpenseStatusCell expense={e} />, csv: (e) => EXPENSE_STATUS[statusOf(e, month)].label },
         { label: 'Produto', render: (e, db) => productName(db, e.productId), csv: (e, db) => productName(db, e.productId) },
+        {
+          label: 'Operação',
+          render: (e, db) => {
+            const mk = marketOfExpense(db, e);
+            return mk ? <span className="pill">{mk}</span> : <span className="muted">Geral</span>;
+          },
+          csv: (e, db) => marketOfExpense(db, e) ?? 'Geral',
+        },
         { label: 'Valor', num: true, render: (e, db) => money(toBase(e.amount, e.rate), base(db)), csv: (e) => toBase(e.amount, e.rate) },
       ]}
       footer={(items, db) => {
@@ -264,7 +287,7 @@ export function ExpensesPage() {
           items.filter((e) => e.recurrence === 'monthly' && statusOf(e, month) === 'active' && chargedIn(e, month)),
           (e) => toBase(e.amount, e.rate),
         );
-        return ['Custo fixo mensal ativo', '', '', '', '', '', money(monthly, base(db))];
+        return ['Custo fixo mensal ativo', '', '', '', '', '', '', money(monthly, base(db))];
       }}
     />
   );

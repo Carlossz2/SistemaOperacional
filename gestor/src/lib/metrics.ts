@@ -1,6 +1,7 @@
 import type { AdSpend, CapitalMove, Database, Expense, Sale, Settings } from './types';
 import { addDays, addMonths, daysBetween, monthOf, monthsBetween, weekStart } from './dates';
 import { chargedIn } from './expenseStatus';
+import { marketOfEntry, marketOfExpense, type Market } from './markets';
 
 export interface Filter {
   from: string;
@@ -9,6 +10,8 @@ export interface Filter {
   country?: string;
   /** Nome exato da campanha (gastos e vendas lançadas com campanha) */
   campaign?: string;
+  /** Operações (BR, LATAM, GLOBAL) a somar; vazio = todas */
+  markets?: Market[];
 }
 
 export const campaignOf = (x: { campaign?: string }) => x.campaign?.trim() ?? '';
@@ -126,35 +129,43 @@ export function buildTotals(parts: TotalsParts, cfg: TaxCfg | number): Totals {
   };
 }
 
-function matchSale(s: Sale, f: Filter) {
+function matchSale(db: Database, s: Sale, f: Filter) {
   return (
     inRange(s.date, f) &&
     (!f.productId || s.productId === f.productId) &&
     (!f.country || s.country === f.country) &&
-    (!f.campaign || campaignOf(s) === f.campaign)
+    (!f.campaign || campaignOf(s) === f.campaign) &&
+    (!f.markets || f.markets.includes(marketOfEntry(db, s)))
   );
 }
-function matchAd(a: AdSpend, f: Filter) {
+function matchAd(db: Database, a: AdSpend, f: Filter) {
   return (
     inRange(a.date, f) &&
     (!f.productId || a.productId === f.productId) &&
     (!f.country || a.country === f.country) &&
-    (!f.campaign || campaignOf(a) === f.campaign)
+    (!f.campaign || campaignOf(a) === f.campaign) &&
+    (!f.markets || f.markets.includes(marketOfEntry(db, a)))
   );
 }
 /**
  * Com filtro de produto, só entram despesas atribuídas àquele produto.
+ * Com filtro de operações (só algumas), entram as despesas dessas operações; as gerais só com todas marcadas.
  * Com filtro de país ou campanha, despesas não entram — o resultado vira margem de contribuição.
  */
 function expenseOccurrences(db: Database, f: Filter) {
   if (f.country || f.campaign) return [];
-  return expandExpenses(db.expenses, f.from, f.to).filter((o) => !f.productId || o.expense.productId === f.productId);
+  return expandExpenses(db.expenses, f.from, f.to).filter((o) => {
+    if (f.productId && o.expense.productId !== f.productId) return false;
+    if (!f.markets) return true;
+    const m = marketOfExpense(db, o.expense);
+    return m !== null && f.markets.includes(m);
+  });
 }
 
 export function filtered(db: Database, f: Filter) {
   return {
-    sales: db.sales.filter((s) => matchSale(s, f)),
-    ads: db.ads.filter((a) => matchAd(a, f)),
+    sales: db.sales.filter((s) => matchSale(db, s, f)),
+    ads: db.ads.filter((a) => matchAd(db, a, f)),
     expenses: expenseOccurrences(db, f),
   };
 }
@@ -323,7 +334,7 @@ export function campaignBreakdown(db: Database, f: Filter): CampaignRow[] {
     if (!rows.has(key)) rows.set(key, { campaign, source, productId, impressions: 0, clicks: 0, purchases: 0, gross: 0, fees: 0, refunds: 0, units: 0, ads: 0, adTax: 0 });
     return rows.get(key)!;
   };
-  for (const a of db.ads.filter((x) => matchAd(x, f))) {
+  for (const a of db.ads.filter((x) => matchAd(db, x, f))) {
     const r = get(campaignOf(a) || '(sem campanha)', a.productId, a.source);
     r.ads += adBase(a);
     r.adTax += adTaxOf(a, db.settings);
@@ -331,7 +342,7 @@ export function campaignBreakdown(db: Database, f: Filter): CampaignRow[] {
     r.clicks += Number(a.metrics?.clicks) || 0;
     r.purchases += Number(a.metrics?.purchases) || 0;
   }
-  for (const s of db.sales.filter((x) => campaignOf(x) && matchSale(x, f))) {
+  for (const s of db.sales.filter((x) => campaignOf(x) && matchSale(db, x, f))) {
     const r = get(campaignOf(s), s.productId, '');
     r.gross += saleGross(s);
     r.fees += saleFees(s);
@@ -422,4 +433,24 @@ export function spendBreakdown(db: Database, f: Filter) {
     ads: group(ads, (a) => a.source || 'Outros', adBase),
     expenses: group(expenses, (o) => o.expense.category || 'Outros', (o) => o.amount),
   };
+}
+
+export interface MarketRow extends Totals {
+  market: Market;
+}
+
+/**
+ * Controle global: resultado de cada operação selecionada + despesas gerais (sem operação) + total.
+ * Com todas as operações, total = soma das operações + despesas gerais.
+ */
+export function marketSummary(db: Database, f: Filter, selected: Market[]) {
+  const rows: MarketRow[] = selected.map((market) => ({ market, ...computeTotals(db, { ...f, markets: [market] }) }));
+  const all = selected.length === 3;
+  const general = all && !f.country && !f.campaign
+    ? expandExpenses(db.expenses, f.from, f.to)
+        .filter((o) => (!f.productId || o.expense.productId === f.productId) && marketOfExpense(db, o.expense) === null)
+        .reduce((a, o) => a + o.amount, 0)
+    : 0;
+  const total = computeTotals(db, { ...f, markets: all ? undefined : selected });
+  return { rows, general, total };
 }
