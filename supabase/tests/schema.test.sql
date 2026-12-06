@@ -240,6 +240,13 @@ begin
     raise exception 'FALHA: pausada sem mês de início';
   exception when check_violation then null;
   end;
+  update public.expenses set market = 'LATAM' where description = 'X';
+  update public.expenses set market = null where description = 'X';
+  begin
+    update public.expenses set market = 'EUROPA' where description = 'X';
+    raise exception 'FALHA: operação inválida aceita';
+  exception when check_violation then null;
+  end;
 end $$;
 rollback;
 

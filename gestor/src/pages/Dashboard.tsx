@@ -27,13 +27,13 @@ const totalCosts = (t: Totals) => t.fees + t.refunds + t.ads + t.expenses + t.ta
 
 export function Dashboard() {
   const db = useDb();
-  const { period, productId, country, setPreset } = usePeriod();
+  const { period, productId, country, marketFilter, setPreset } = usePeriod();
   const [refreshed, setRefreshed] = useState<{ ok: boolean; message: string; at: Date } | null>(null);
   const cur = db.settings.baseCurrency;
   const template = db.settings.dashboardTemplate ?? 'default';
   const f = useMemo<Filter>(
-    () => ({ from: period.from, to: period.to, productId: productId || undefined, country: country || undefined }),
-    [period.from, period.to, productId, country],
+    () => ({ from: period.from, to: period.to, productId: productId || undefined, country: country || undefined, markets: marketFilter }),
+    [period.from, period.to, productId, country, marketFilter],
   );
 
   const data = useMemo(() => {

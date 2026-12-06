@@ -12,12 +12,14 @@ import { Dashboard } from './pages/Dashboard';
 import { AdsPage, CapitalPage, ExpensesPage, ProductsPage, SalesPage } from './pages/Entries';
 import { Reports } from './pages/Reports';
 import { Costs } from './pages/Costs';
+import { Operations } from './pages/Operations';
 import { Documents } from './pages/Documents';
 import { Settings } from './pages/Settings';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'dashboard' },
   { to: '/custos', label: 'Controle de custos', icon: 'calendar' },
+  { to: '/operacoes', label: 'Operações', icon: 'globe' },
   { to: '/receitas', label: 'Receitas', icon: 'sales' },
   { to: '/trafego', label: 'Tráfego pago', icon: 'ads' },
   { to: '/despesas', label: 'Despesas', icon: 'expenses' },
@@ -129,6 +131,7 @@ function Shell() {
             <Route path="/produtos" element={<ProductsPage />} />
             <Route path="/relatorios" element={<Reports />} />
             <Route path="/custos" element={<Costs />} />
+            <Route path="/operacoes" element={<Operations />} />
             <Route path="/semanal" element={<Navigate to="/custos" replace />} />
             <Route path="/documentos" element={<Documents />} />
             <Route path="/configuracoes" element={<Settings />} />

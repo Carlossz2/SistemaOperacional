@@ -24,7 +24,7 @@ const rowLabel = (r: CostRow, g: Grouping) => {
 /** Controle de custos: quanto saiu (tráfego, despesas, taxas) e o resultado, por dia, semana ou mês, em qualquer período. */
 export function Costs() {
   const db = useDb();
-  const { period, productId, country } = usePeriod();
+  const { period, productId, country, marketFilter } = usePeriod();
   const [manual, setManual] = useState<Grouping | ''>('');
   const [picked, setPicked] = useState<string | null>(null);
   const cur = db.settings.baseCurrency;
@@ -33,7 +33,7 @@ export function Costs() {
 
   const g: Grouping = manual || autoGrouping(period.from, period.to);
   const G = GROUPS.find((x) => x.key === g)!;
-  const f = useMemo(() => ({ from: period.from, to: period.to, productId: productId || undefined, country: country || undefined }), [period, productId, country]);
+  const f = useMemo(() => ({ from: period.from, to: period.to, productId: productId || undefined, country: country || undefined, markets: marketFilter }), [period, productId, country, marketFilter]);
   const rows = useMemo(() => costSummary(db, f, g, ref), [db, f, g, ref]);
   const total = useMemo(() => computeTotals(db, f), [db, f]);
   const prev = useMemo(() => (period.preset === 'all' ? null : computeTotals(db, { ...f, ...previousPeriod(period) })), [db, f, period]);

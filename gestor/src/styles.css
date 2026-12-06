@@ -540,3 +540,19 @@ td.pos, .pos-text { color: var(--good-text); }
   .mk-stats { grid-template-columns: repeat(2, auto); }
   .mk-price { font-size: 28px; }
 }
+
+/* ---------- Operações (controle global) ---------- */
+.market-toggle button { min-width: 64px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.market-toggle button.on { color: var(--ink); }
+.market-toggle button.on::before { content: '✓'; margin-right: 5px; color: var(--good-text); }
+.op-cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.op-card { box-shadow: inset 0 2px 0 0 color-mix(in srgb, var(--c) 75%, transparent), var(--shadow); }
+.op-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.op-tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); }
+.op-profit { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; }
+.op-profit.neg { color: var(--bad-text); }
+.op-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 14px 0 12px; }
+.op-stats dt { font-size: 11.5px; color: var(--muted); }
+.op-stats dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.op-share { height: 6px; border-radius: 3px; background: var(--tick-off); overflow: hidden; margin-bottom: 6px; }
+.op-share i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
